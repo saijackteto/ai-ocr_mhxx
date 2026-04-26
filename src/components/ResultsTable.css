@@ -1,0 +1,202 @@
+.results-container {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.results-header {
+  margin-bottom: 30px;
+}
+
+.results-header h2 {
+  margin: 0 0 10px 0;
+  color: #333;
+  font-size: 24px;
+}
+
+.result-count {
+  color: #666;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ocr-text-section {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.ocr-text-section h3 {
+  margin: 0 0 10px 0;
+  color: #555;
+  font-size: 16px;
+}
+
+.collapsible {
+  cursor: pointer;
+}
+
+.collapsible summary {
+  color: #667eea;
+  font-weight: 500;
+  padding: 8px;
+  margin: -8px;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.collapsible summary:hover {
+  background: #f0f2ff;
+}
+
+.ocr-text-box {
+  background: #f8f9ff;
+  border: 1px solid #e0e0ff;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: #555;
+  font-family: 'Courier New', monospace;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.no-results {
+  color: #999;
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 16px;
+}
+
+/* テーブルスタイル */
+.talismans-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+.talismans-table thead {
+  background: #f5f5f5;
+}
+
+.talismans-table th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #ddd;
+}
+
+.talismans-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.talismans-table tbody tr:hover {
+  background: #f9f9f9;
+}
+
+.talismans-table tbody tr.editing {
+  background: #fffaf0;
+}
+
+.talismans-table input {
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 12px;
+  width: 100%;
+}
+
+.talismans-table input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+/* ボタンスタイル */
+.btn-edit,
+.btn-delete,
+.btn-save,
+.btn-cancel {
+  padding: 6px 12px;
+  margin: 0 2px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-edit {
+  background: #667eea;
+  color: white;
+}
+
+.btn-edit:hover {
+  background: #5568d3;
+  transform: translateY(-1px);
+}
+
+.btn-delete {
+  background: #ff6b6b;
+  color: white;
+}
+
+.btn-delete:hover {
+  background: #ee5a52;
+  transform: translateY(-1px);
+}
+
+.btn-save {
+  background: #51cf66;
+  color: white;
+}
+
+.btn-save:hover {
+  background: #40c057;
+}
+
+.btn-cancel {
+  background: #adb5bd;
+  color: white;
+}
+
+.btn-cancel:hover {
+  background: #868e96;
+}
+
+.download-section {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.btn-download {
+  background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(81, 207, 102, 0.4);
+}
+
+.csv-format {
+  color: #999;
+  font-size: 12px;
+  margin-top: 10px;
+}
