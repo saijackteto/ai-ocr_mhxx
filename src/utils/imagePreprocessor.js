@@ -4,6 +4,15 @@
  */
 
 /**
+ * MHXX 画面レイアウト用のプリセット定数 (16:9 基準)
+ * 装備詳細画面の右側（スキル表示エリア）をターゲットにします
+ */
+export const MHXX_ROI_PRESETS = {
+  SWITCH_1080P: { x: 1260, y: 200, width: 600, height: 750 },
+  SWITCH_720P: { x: 840, y: 133, width: 400, height: 500 },
+};
+
+/**
  * キャンバスに画像を描画
  */
 export function drawImageToCanvas(image) {
@@ -96,9 +105,23 @@ export function gaussianBlur(canvas, radius = 2) {
 /**
  * 統合: 画像を前処理（グレースケール→コントラスト→二値化）
  */
-export function preprocessImageForOCR(image) {
+export function preprocessImageForOCR(image, cropArea = null, threshold = 120) {
   let canvas = drawImageToCanvas(image);
   
+  // 解析範囲が指定されている場合はクロップを実行
+  if (cropArea) {
+    const x = Math.floor(cropArea.x);
+    const y = Math.floor(cropArea.y);
+    const width = Math.floor(cropArea.width);
+    const height = Math.floor(cropArea.height);
+
+    console.log(`[OCR解析範囲適用] x:${x}, y:${y}, w:${width}, h:${height} (元画像サイズ: ${image.width}x${image.height})`);
+    
+    canvas = cropTalismanArea(canvas, x, y, width, height);
+  } else {
+    console.log('[OCR解析範囲] 全体（指定なし）');
+  }
+
   // グレースケール変換
   canvas = toGrayscale(canvas);
   
@@ -106,9 +129,35 @@ export function preprocessImageForOCR(image) {
   canvas = enhanceContrast(canvas, 1.8);
   
   // 二値化
-  canvas = binarize(canvas, 120);
+  canvas = binarize(canvas, threshold);
   
   return canvas;
+}
+
+/**
+ * 解析範囲を可視化したプレビュー画像を生成する
+ * フロントエンドでユーザーに確認させる際に使用
+ */
+export function generateCropPreviewURL(image, cropArea) {
+  const canvas = drawImageToCanvas(image);
+  const ctx = canvas.getContext('2d');
+  
+  const { x, y, width, height } = cropArea;
+
+  // ハイライト枠の描画（ネオンカラーで視認性を確保）
+  ctx.strokeStyle = '#00ff00';
+  ctx.lineWidth = Math.max(2, Math.floor(canvas.width / 200));
+  ctx.strokeRect(x, y, width, height);
+
+  // 範囲外を少し暗くする（オーバーレイ効果）
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+  // 上・下・左・右
+  ctx.fillRect(0, 0, canvas.width, y);
+  ctx.fillRect(0, y + height, canvas.width, canvas.height - (y + height));
+  ctx.fillRect(0, y, x, height);
+  ctx.fillRect(x + width, y, canvas.width - (x + width), height);
+
+  return canvas.toDataURL('image/jpeg', 0.8);
 }
 
 /**
@@ -123,8 +172,13 @@ export function canvasToDataURL(canvas) {
  * 実装では、ユーザーが手動で領域を選択できるUIを別途用意することを推奨
  */
 export function cropTalismanArea(canvas, x = 0, y = 0, width = null, height = null) {
-  const targetWidth = width || canvas.width;
-  const targetHeight = height || canvas.height;
+  // 開始座標が画像範囲内に収まるように調整
+  const startX = Math.max(0, Math.min(x, canvas.width - 1));
+  const startY = Math.max(0, Math.min(y, canvas.height - 1));
+
+  // 幅・高さが指定されていない場合は端まで、指定されている場合は画像内に収まるよう調整
+  const targetWidth = Math.min(width || (canvas.width - startX), canvas.width - startX);
+  const targetHeight = Math.min(height || (canvas.height - startY), canvas.height - startY);
 
   const croppedCanvas = document.createElement('canvas');
   croppedCanvas.width = targetWidth;
@@ -132,7 +186,7 @@ export function cropTalismanArea(canvas, x = 0, y = 0, width = null, height = nu
 
   const ctx = croppedCanvas.getContext('2d');
   const sourceCtx = canvas.getContext('2d');
-  const imageData = sourceCtx.getImageData(x, y, targetWidth, targetHeight);
+  const imageData = sourceCtx.getImageData(startX, startY, targetWidth, targetHeight);
 
   ctx.putImageData(imageData, 0, 0);
   return croppedCanvas;

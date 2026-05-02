@@ -56,7 +56,7 @@ export function extractSlots(text) {
   // または ○○- (2スロット), ○-- (1スロット), --- (0スロット)
   
   const slotPatterns = [
-    /([○◎●O]+)([-\-]*)/g, // ○またはOで構成
+    /([○◎●O0]{1,3})([-\-ー〜]*)/g, // Oと0、数字の0の混同を許容
   ];
 
   let maxSlots = 0;

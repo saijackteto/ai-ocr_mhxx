@@ -10,20 +10,13 @@
 export function talismanToCSVRow(talismanData) {
   const parts = [];
 
-  // スキル1と値1
-  if (talismanData.skill1) {
-    parts.push(talismanData.skill1);
-    parts.push(talismanData.value1 || '');
-  }
-
-  // スキル2と値2
-  if (talismanData.skill2) {
-    parts.push(talismanData.skill2);
-    parts.push(talismanData.value2 || '');
-  }
-
-  // スロット数
-  parts.push(talismanData.slots || 0);
+  // スキル1, 値1, スキル2, 値2, スロット数の 5 カラムを常に維持する
+  const data = talismanData || {};
+  parts.push(data.skill1 || '');
+  parts.push(data.value1 ?? '');
+  parts.push(data.skill2 || '');
+  parts.push(data.value2 ?? '');
+  parts.push(data.slots ?? 0);
 
   return parts.map(escapeCsvField).join(',');
 }

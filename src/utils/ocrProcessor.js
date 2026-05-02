@@ -6,28 +6,37 @@ import Tesseract from 'tesseract.js';
  */
 
 let ocrWorker = null;
+let isInitializing = false;
 
 /**
  * OCRワーカーを初期化
  */
 export async function initializeOCRWorker() {
   if (ocrWorker) return ocrWorker;
+  if (isInitializing) {
+    // すでに初期化中なら、完了するまで待機して既存のワーカーを返す
+    while (isInitializing) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return ocrWorker;
+  }
 
-  ocrWorker = await Tesseract.createWorker({
-    logger: (m) => {
-      // ログをコンソールに出力（デバッグ用）
-      if (m.status === 'recognizing') {
-        console.log(`OCR進行状況: ${Math.round(m.progress * 100)}%`);
-      }
-    },
-  });
-
-  // 日本語言語データをロード
-  await ocrWorker.load();
-  await ocrWorker.loadLanguage('jpn');
-  await ocrWorker.initialize('jpn');
-
-  return ocrWorker;
+  isInitializing = true;
+  try {
+    // OEMを3(DEFAULT)に設定することで、学習データ(jpn.traineddata)に含まれるレガシーパラメータによる警告を回避します。
+    // Tesseract 5のLSTMエンジンは、OEM 1(LSTM_ONLY)だと古いパラメータに対して「Parameter not found」という警告を出しますが、
+    // 3(DEFAULT)を指定することでこれらを許容し、コンソールログをクリーンに保つことができます。
+    ocrWorker = await Tesseract.createWorker('jpn', 3, {
+      logger: (m) => {
+        if (m.status === 'recognizing') {
+          console.log(`OCR進行状況: ${Math.round(m.progress * 100)}%`);
+        }
+      },
+    });
+    return ocrWorker;
+  } finally {
+    isInitializing = false;
+  }
 }
 
 /**

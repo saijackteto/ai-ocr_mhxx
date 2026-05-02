@@ -22,6 +22,8 @@ export function ImageUploader({ onImageSelected, isProcessing }) {
         img.src = event.target.result;
       };
       reader.readAsDataURL(file);
+      // 同じファイルを再度選択してもイベントが発生するようにリセット
+      e.target.value = '';
     }
   };
 
