@@ -122,16 +122,34 @@ export function preprocessImageForOCR(image, cropArea = null, threshold = 120) {
     console.log('[OCR解析範囲] 全体（指定なし）');
   }
 
+  // 認識率向上のため、画像を3倍に拡大（スケーリング）
+  // 「痛撃」など画数の多い漢字の細部を保持するため、3倍程度に拡大するのが効果的です
+  canvas = scaleCanvas(canvas, 3);
+
   // グレースケール変換
   canvas = toGrayscale(canvas);
   
   // コントラスト強調
-  canvas = enhanceContrast(canvas, 1.8);
+  canvas = enhanceContrast(canvas, 2.0);
   
   // 二値化
   canvas = binarize(canvas, threshold);
   
   return canvas;
+}
+
+/**
+ * キャンバスを指定した倍率で拡大する
+ */
+function scaleCanvas(canvas, scale) {
+  const scaledCanvas = document.createElement('canvas');
+  scaledCanvas.width = canvas.width * scale;
+  scaledCanvas.height = canvas.height * scale;
+  const ctx = scaledCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(canvas, 0, 0, scaledCanvas.width, scaledCanvas.height);
+  return scaledCanvas;
 }
 
 /**

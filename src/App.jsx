@@ -151,11 +151,13 @@ function App() {
 
         // 表示上のCanvas座標を元の画像解像度の座標に変換
         const scale = selectedImage.width / canvasRef.current.width;
+        const padding = 5; // 文字の切れを防ぐためのパディング
+        
         const realCropArea = {
-          x: selection.x * scale,
-          y: selection.y * scale,
-          width: selection.width * scale,
-          height: selection.height * scale
+          x: Math.max(0, (selection.x - padding) * scale),
+          y: Math.max(0, (selection.y - padding) * scale),
+          width: (selection.width + padding * 2) * scale,
+          height: (selection.height + padding * 2) * scale
         };
 
         // 画像前処理

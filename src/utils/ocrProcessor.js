@@ -33,6 +33,11 @@ export async function initializeOCRWorker() {
         }
       },
     });
+    // 解析モードを「単一の均一なテキストブロック（PSM 6）」に設定
+    await ocrWorker.setParameters({
+      tessedit_pageseg_mode: '6',
+      user_defined_dpi: '300', // スケーリング後の解像度をエンジンに明示
+    });
     return ocrWorker;
   } finally {
     isInitializing = false;

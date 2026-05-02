@@ -16,15 +16,15 @@ export function extractSkillsAndValues(text) {
   const results = [];
   
   // 複数行に対応
-  const lines = text.split('\n').filter(line => line.trim());
+  // Tesseractが日本語の間に挿入する不要な空白を除去し、全角を半角に、
+  // スキル名と数値の間のパターンを正規化する
+  const cleanText = text.replace(/[ 　]+/g, ''); // すべての空白を除去
+  const lines = cleanText.split('\n').filter(line => line.trim());
 
   for (const line of lines) {
-    // 正規表現でスキル名と値を抽出
-    // パターン1: "スキル名 +数値"
-    // パターン2: "スキル名+数値"
-    // パターン3: "スキル名 +数値 スキル名 +数値" (同じ行に複数)
-    
-    const skillValuePattern = /([^\d\+\-\s]+(?:[^\d\+\-\s]*[^\d\+\-\s])?)[\s]?\+(\d+)/g;
+    // スキル名（漢字・かな）と数値（+n）のペアを抽出
+    // 数値の前の '+' が OCR で欠落したり '1' と誤認されるケースを考慮
+    const skillValuePattern = /([^\d\+\-\s]+)[^\d]*?([\+\-]?\d+)/g;
     let match;
 
     while ((match = skillValuePattern.exec(line)) !== null) {
