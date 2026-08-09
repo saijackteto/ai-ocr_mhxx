@@ -2,10 +2,10 @@
  * レーベンシュタイン距離を計算する
  * 2つの文字列の最小編集距離を求める
  */
-export function levenshteinDistance(str1, str2) {
+export function levenshteinDistance(str1: string, str2: string): number {
   const len1 = str1.length;
   const len2 = str2.length;
-  const matrix = Array(len2 + 1)
+  const matrix: number[][] = Array(len2 + 1)
     .fill(null)
     .map(() => Array(len1 + 1).fill(0));
 
@@ -27,11 +27,13 @@ export function levenshteinDistance(str1, str2) {
 }
 
 /**
- * 最も近いスキルを見つける
+ * 辞書内で最も近いスキル名を見つける (閾値内に候補がなければ null)
  */
-export function findClosestSkill(ocrText, skillDictionary, threshold = 2) {
+export function findClosestSkill(ocrText: string, skillDictionary: string[], threshold = 2): string | null {
   const normalizedOcr = ocrText.trim();
-  let closest = null;
+  if (!normalizedOcr) return null;
+
+  let closest: string | null = null;
   let minDistance = Infinity;
 
   for (const skill of skillDictionary) {
