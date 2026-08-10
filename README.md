@@ -40,7 +40,9 @@ npm run build
 
 ### GitHub Pages への公開
 
-`main` ブランチに push すると [.github/workflows/deploy.yml](.github/workflows/deploy.yml) が自動でビルドし、GitHub Pages に公開します。初回のみ、リポジトリの Settings → Pages で Source を「GitHub Actions」に設定してください。公開URLは `https://<owner>.github.io/ai-ocr_mhxx/` です。
+`main` ブランチに push すると [.github/workflows/deploy.yml](.github/workflows/deploy.yml) が自動でビルドし、GitHub Pages に公開します。初回のみ、リポジトリの Settings → Pages で Source を「GitHub Actions」に設定してください。
+
+独自ドメイン `talismanocr-mhxx.saijack.com` のルートで配信するため、`vite.config.ts` の `base` は `/` に設定しています（`public/CNAME` にドメインを記載済み）。サブパス無しの GitHub Pages プロジェクトページとしてのみ公開する場合は `base` を `/ai-ocr_mhxx/` に戻してください。
 
 ### テスト
 
