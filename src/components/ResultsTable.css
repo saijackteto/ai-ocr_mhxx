@@ -126,10 +126,18 @@
 }
 
 .talismans-table .delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px 8px;
   font-size: 0.8rem;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.talismans-table .delete-button::-moz-focus-inner {
+  border: 0;
+  padding: 0;
 }
 
 .empty-message {
