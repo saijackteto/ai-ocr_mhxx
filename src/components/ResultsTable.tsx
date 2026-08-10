@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { useStore } from '../store/StoreContext';
 import { downloadCSV } from '../utils/csvGenerator';
+import { SkillAutocompleteInput } from './SkillAutocompleteInput';
+import skillDictionaryData from '../utils/skillDictionary.json';
 import type { TalismanData } from '../types';
 import './ResultsTable.css';
+
+const skillNames: string[] = skillDictionaryData.skills;
 
 export const ResultsTable: React.FC = () => {
   const { state, dispatch } = useStore();
@@ -74,11 +78,11 @@ export const ResultsTable: React.FC = () => {
               <tr key={index}>
                 <td>{index + 1}</td>
                 <td>
-                  <input
-                    type="text"
+                  <SkillAutocompleteInput
                     aria-label={`スキル1 (${index + 1}件目)`}
                     value={talisman.data.skill1 ?? ''}
-                    onChange={(e) => handleFieldChange(index, 'skill1', e.target.value)}
+                    onChange={(v) => handleFieldChange(index, 'skill1', v)}
+                    skills={skillNames}
                   />
                 </td>
                 <td>
@@ -90,11 +94,11 @@ export const ResultsTable: React.FC = () => {
                   />
                 </td>
                 <td>
-                  <input
-                    type="text"
+                  <SkillAutocompleteInput
                     aria-label={`スキル2 (${index + 1}件目)`}
                     value={talisman.data.skill2 ?? ''}
-                    onChange={(e) => handleFieldChange(index, 'skill2', e.target.value)}
+                    onChange={(v) => handleFieldChange(index, 'skill2', v)}
+                    skills={skillNames}
                   />
                 </td>
                 <td>
