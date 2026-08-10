@@ -68,34 +68,108 @@ describe('ocrProcessor', () => {
     await expect(recognizeText({} as never)).rejects.toThrow('OCR処理に失敗しました');
   });
 
+  // slots is deliberately excluded from OCR (see countFilledSlots in
+  // imageProcessing.ts): an all-dark synthetic cell reads as 3 filled slots.
+  const slotsCellAllFilled = (): ImageData =>
+    ({ data: new Uint8ClampedArray(72 * 24 * 4), width: 72, height: 24, colorSpace: 'srgb' }) as ImageData;
+
+  // Name cells are also pre-filtered (see hasVisibleSkillName): an all-dark
+  // cell reads as "no glyph" and skips OCR, so tests that want the OCR path
+  // exercised must give name cells lit ("has ink") pixel data.
+  const cellOf = (width: number): ImageData =>
+    ({ data: new Uint8ClampedArray(width * 4).fill(255), width, height: 1, colorSpace: 'srgb' }) as ImageData;
+
   it('recognizeCellTexts maps each cell key to its own recognized text', async () => {
     createWorker.mockResolvedValue({ recognize, setParameters, terminate });
-    // Each cell carries a distinct marker so the mock can resolve text by
-    // identity rather than by call order, which the implementation makes no
-    // guarantees about (recognize calls run concurrently via Promise.all).
+    const { recognizeCellTexts, OCR_UPSCALE_FACTOR } = await loadOcrProcessor();
+
+    // Each OCR'd cell is given a distinct width so the (jsdom-mocked) upscaled
+    // dataURL each one converts to is distinguishable, letting the mock
+    // resolve text by identity rather than by call order.
     const cells = {
-      skill1_name: { marker: 'skill1_name' } as unknown as ImageData,
-      skill1_point: { marker: 'skill1_point' } as unknown as ImageData,
-      skill2_name: { marker: 'skill2_name' } as unknown as ImageData,
-      skill2_point: { marker: 'skill2_point' } as unknown as ImageData,
-      slots: { marker: 'slots' } as unknown as ImageData,
+      skill1_name: cellOf(1),
+      skill1_point: cellOf(2),
+      skill2_name: cellOf(3),
+      skill2_point: cellOf(4),
+      slots: slotsCellAllFilled(),
     };
-    const responses: Record<string, string> = {
+    const scaledDataUrl = (width: number) =>
+      `data:image/png;base64,MOCK_${width * OCR_UPSCALE_FACTOR}x${1 * OCR_UPSCALE_FACTOR}`;
+    const responsesByDataUrl: Record<string, string> = {
+      [scaledDataUrl(1)]: '攻撃',
+      [scaledDataUrl(2)]: '+5',
+      [scaledDataUrl(3)]: '達人',
+      [scaledDataUrl(4)]: '+3',
+    };
+    recognize.mockImplementation(async (source: string) => ({
+      data: { text: responsesByDataUrl[source] },
+    }));
+
+    const result = await recognizeCellTexts(cells);
+
+    expect(result).toEqual({
       skill1_name: '攻撃',
       skill1_point: '+5',
       skill2_name: '達人',
       skill2_point: '+3',
-      slots: '○○-',
-    };
-    recognize.mockImplementation(async (source: { marker: string }) => ({
-      data: { text: responses[source.marker] },
-    }));
+      slots: '○○○',
+    });
+    // slots is resolved via pixel analysis, not the OCR engine.
+    expect(recognize).toHaveBeenCalledTimes(4);
+  });
 
+  it('recognizeCellTexts restricts point cells to a digit/sign whitelist, clears it for name cells, and skips OCR for slots', async () => {
+    createWorker.mockResolvedValue({ recognize, setParameters, terminate });
     const { recognizeCellTexts } = await loadOcrProcessor();
+
+    const cells = {
+      skill1_name: cellOf(1),
+      skill1_point: cellOf(2),
+      skill2_name: cellOf(3),
+      skill2_point: cellOf(4),
+      slots: slotsCellAllFilled(),
+    };
+
+    await recognizeCellTexts(cells);
+
+    // setParameters is called once at worker init (PSM) plus once per OCR'd cell (whitelist).
+    const whitelistCalls = setParameters.mock.calls
+      .map(([params]) => params as { tessedit_char_whitelist?: string })
+      .filter((params) => 'tessedit_char_whitelist' in params);
+
+    expect(whitelistCalls).toEqual([
+      { tessedit_char_whitelist: '' }, // skill1_name
+      { tessedit_char_whitelist: '+-0123456789' }, // skill1_point
+      { tessedit_char_whitelist: '' }, // skill2_name
+      { tessedit_char_whitelist: '+-0123456789' }, // skill2_point
+      // slots never goes through setParameters/recognize at all.
+    ]);
+  });
+
+  it('recognizeCellTexts skips OCR for a skill2_name cell that is only the "no second skill" placeholder', async () => {
+    createWorker.mockResolvedValue({ recognize, setParameters, terminate });
+    const { recognizeCellTexts } = await loadOcrProcessor();
+
+    // An all-dark cell has no glyph ink at all, so hasVisibleSkillName treats
+    // it the same as the thin "－－－－－" placeholder rendered when a talisman
+    // only has one skill.
+    const blankNameCell = (): ImageData =>
+      ({ data: new Uint8ClampedArray(175 * 30 * 4), width: 175, height: 30, colorSpace: 'srgb' }) as ImageData;
+
+    const cells = {
+      skill1_name: cellOf(1),
+      skill1_point: cellOf(2),
+      skill2_name: blankNameCell(),
+      skill2_point: cellOf(4),
+      slots: slotsCellAllFilled(),
+    };
+    recognize.mockResolvedValue({ data: { text: 'garbage' } });
+
     const result = await recognizeCellTexts(cells);
 
-    expect(result).toEqual(responses);
-    expect(recognize).toHaveBeenCalledTimes(5);
+    expect(result.skill2_name).toBe('');
+    // Only skill1_name, skill1_point, and skill2_point reach the OCR engine.
+    expect(recognize).toHaveBeenCalledTimes(3);
   });
 
   it('terminateOCRWorker terminates and allows re-initialization', async () => {

@@ -5,12 +5,17 @@ import {
   applyGrayscaleContrast,
   cropImageData,
   preprocessImage,
-  segmentImage,
-  imageDataToDataURL,
+  segmentTalismanListImage,
+  countFilledSlots,
+  hasVisibleSkillName,
   TARGET_WIDTH,
   TARGET_HEIGHT,
-  ROIS,
+  LIST_ROW_TOP,
+  LIST_ROW_HEIGHT,
+  LIST_ROW_COUNT,
+  LIST_COLUMNS,
 } from './imageProcessing';
+import type { CellTexts } from '../types';
 
 /** Builds a Uint8ClampedArray from an array of [r,g,b,a] pixel tuples. */
 function pixels(...rgba: [number, number, number, number][]) {
@@ -131,33 +136,125 @@ describe('preprocessImage', () => {
   });
 });
 
-describe('segmentImage', () => {
-  it('crops each ROI at its declared coordinates with matching dimensions', () => {
+describe('segmentTalismanListImage', () => {
+  it('crops each row into the declared column cells at their declared coordinates', () => {
     const data = new Uint8ClampedArray(TARGET_WIDTH * TARGET_HEIGHT * 4);
-    // Place a distinct marker at the top-left pixel of every ROI
-    ROIS.forEach((roi, markerValue) => {
-      const idx = (roi.y * TARGET_WIDTH + roi.x) * 4;
-      data[idx] = markerValue + 1;
-      data[idx + 3] = 255;
-    });
+    // Place a distinct marker at the top-left pixel of every (row, column) cell.
+    for (let row = 0; row < LIST_ROW_COUNT; row++) {
+      const y = LIST_ROW_TOP + row * LIST_ROW_HEIGHT;
+      for (const column of LIST_COLUMNS) {
+        const idx = (y * TARGET_WIDTH + column.x) * 4;
+        data[idx] = row + 1;
+      }
+    }
     const src = makeImageData(data, TARGET_WIDTH, TARGET_HEIGHT);
 
-    const cells = segmentImage(src);
+    const rows = segmentTalismanListImage(src);
 
-    ROIS.forEach((roi, markerValue) => {
-      const cell = cells[roi.name];
-      expect(cell.width).toBe(roi.w);
-      expect(cell.height).toBe(roi.h);
-      expect(cell.data[0]).toBe(markerValue + 1);
+    expect(rows).toHaveLength(LIST_ROW_COUNT);
+    rows.forEach((cells, row) => {
+      for (const column of LIST_COLUMNS) {
+        const cell = cells[column.name];
+        expect(cell.width).toBe(column.w);
+        expect(cell.height).toBe(LIST_ROW_HEIGHT);
+        expect(cell.data[0]).toBe(row + 1);
+      }
+    });
+  });
+
+  it('produces one cell per CellTexts field for every row', () => {
+    const src = makeImageData(new Uint8ClampedArray(TARGET_WIDTH * TARGET_HEIGHT * 4), TARGET_WIDTH, TARGET_HEIGHT);
+    const rows = segmentTalismanListImage(src);
+    const expectedKeys: (keyof CellTexts)[] = ['skill1_name', 'skill1_point', 'skill2_name', 'skill2_point', 'slots'];
+    rows.forEach((cells) => {
+      expect(Object.keys(cells).sort()).toEqual([...expectedKeys].sort());
     });
   });
 });
 
-describe('imageDataToDataURL', () => {
-  it('renders through a canvas sized to the ImageData and returns a data URL', () => {
-    const src = makeImageData(new Uint8ClampedArray(4 * 4 * 4), 4, 4);
-    const url = imageDataToDataURL(src);
-    expect(url).toMatch(/^data:image\/png/);
-    expect(url).toContain('4x4');
+describe('countFilledSlots', () => {
+  const CELL_WIDTH = 64;
+  const CELL_HEIGHT = 32;
+  const SAMPLE_Y = 15;
+  const ICON_RANGES: [number, number][] = [
+    [3, 18],
+    [21, 36],
+    [39, 54],
+  ];
+
+  /**
+   * Builds a synthetic slots cell. `iconIsDash` controls, per icon left-to-right,
+   * whether its sample row is fully lit (a "－" dash = no slot) or left dark
+   * (a "○" ring's hollow center = a filled slot), mirroring the real icon artwork.
+   */
+  function slotsCellOf(iconIsDash: [boolean, boolean, boolean]): ImageData {
+    const data = new Uint8ClampedArray(CELL_WIDTH * CELL_HEIGHT * 4);
+    ICON_RANGES.forEach(([left, right], i) => {
+      if (!iconIsDash[i]) return;
+      for (let x = left; x <= right; x++) {
+        const idx = (SAMPLE_Y * CELL_WIDTH + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = 255;
+      }
+    });
+    return makeImageData(data, CELL_WIDTH, CELL_HEIGHT);
+  }
+
+  it('counts all three as filled when every icon is a hollow ring', () => {
+    expect(countFilledSlots(slotsCellOf([false, false, false]))).toBe(3);
+  });
+
+  it('counts zero when every icon is a solid dash', () => {
+    expect(countFilledSlots(slotsCellOf([true, true, true]))).toBe(0);
+  });
+
+  it('stops at the first dash since slots are always filled left-to-right', () => {
+    expect(countFilledSlots(slotsCellOf([false, true, false]))).toBe(1);
+  });
+
+  it('counts two filled slots followed by one empty', () => {
+    expect(countFilledSlots(slotsCellOf([false, false, true]))).toBe(2);
+  });
+
+  it('returns 0 for a cell too small to contain any icon', () => {
+    const tiny = makeImageData(new Uint8ClampedArray(10 * 24 * 4), 10, 24);
+    expect(countFilledSlots(tiny)).toBe(0);
+  });
+});
+
+describe('hasVisibleSkillName', () => {
+  const CELL_WIDTH = 175;
+  const CELL_HEIGHT = 30;
+
+  /** Lights up every pixel in rows [fromRow, toRow) to simulate ink of a given vertical span. */
+  function cellWithInkRows(fromRow: number, toRow: number): ImageData {
+    const data = new Uint8ClampedArray(CELL_WIDTH * CELL_HEIGHT * 4);
+    for (let y = fromRow; y < toRow; y++) {
+      for (let x = 0; x < CELL_WIDTH; x++) {
+        const idx = (y * CELL_WIDTH + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = 255;
+      }
+    }
+    return makeImageData(data, CELL_WIDTH, CELL_HEIGHT);
+  }
+
+  it('returns true when ink spans most of the cell height (a real kanji glyph)', () => {
+    // Real skill name glyphs measured ~70% of the cell height in practice.
+    expect(hasVisibleSkillName(cellWithInkRows(4, 26))).toBe(true);
+  });
+
+  it('returns false when ink is confined to a thin band (the "－－－－－" placeholder)', () => {
+    // The "no second skill" placeholder measured ~13% of the cell height in practice.
+    expect(hasVisibleSkillName(cellWithInkRows(13, 17))).toBe(false);
+  });
+
+  it('returns false for a completely blank cell', () => {
+    const blank = makeImageData(new Uint8ClampedArray(CELL_WIDTH * CELL_HEIGHT * 4), CELL_WIDTH, CELL_HEIGHT);
+    expect(hasVisibleSkillName(blank)).toBe(false);
   });
 });
