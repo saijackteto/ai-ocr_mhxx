@@ -129,8 +129,6 @@
   padding: 4px 8px;
   font-size: 0.8rem;
   line-height: 1.5;
-  max-width: 100%;
-  box-sizing: border-box;
 }
 
 .empty-message {
