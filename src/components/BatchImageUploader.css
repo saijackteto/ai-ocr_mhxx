@@ -1,8 +1,8 @@
-.uploader-container {
+.batch-uploader-container {
   padding: 20px;
 }
 
-.drop-zone {
+.batch-drop-zone {
   border: 2px dashed #646cff;
   border-radius: 8px;
   padding: 30px;
@@ -10,24 +10,35 @@
   background: rgba(100, 108, 255, 0.05);
 }
 
-.upload-label {
+.batch-upload-label {
   display: block;
   cursor: pointer;
   font-weight: 600;
 }
 
-.upload-label input[type='file'] {
+.batch-upload-label input[type='file'] {
   display: block;
   margin: 0 auto 12px;
 }
 
-.supported-formats {
+.batch-supported-formats {
   font-size: 0.8rem;
   color: #888;
   margin-top: 12px;
 }
 
-.upload-error {
-  color: #ff6b6b;
+.batch-progress {
   margin-top: 12px;
+  font-weight: 600;
+}
+
+.batch-errors {
+  margin-top: 12px;
+  color: #ff6b6b;
+}
+
+.batch-errors ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  text-align: left;
 }

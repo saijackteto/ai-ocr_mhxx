@@ -1,5 +1,4 @@
 .results-container {
-  margin-top: 30px;
   text-align: left;
 }
 
@@ -12,8 +11,19 @@
   font-size: 0.85rem;
 }
 
+.show-all-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #aaa;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
 .talismans-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   margin-bottom: 16px;
 }
@@ -26,12 +36,49 @@
   font-size: 0.85rem;
 }
 
-.talismans-table tr.editing {
-  background: rgba(100, 108, 255, 0.1);
+/* スキル名 (スキル1・スキル2) 列は他の列の約2倍の幅を確保する */
+.talismans-table th:nth-child(1),
+.talismans-table td:nth-child(1) {
+  width: 5%;
+}
+
+.talismans-table th:nth-child(2),
+.talismans-table td:nth-child(2),
+.talismans-table th:nth-child(4),
+.talismans-table td:nth-child(4) {
+  width: 28%;
+}
+
+.talismans-table th:nth-child(3),
+.talismans-table td:nth-child(3),
+.talismans-table th:nth-child(5),
+.talismans-table td:nth-child(5) {
+  width: 8%;
+}
+
+.talismans-table th:nth-child(6),
+.talismans-table td:nth-child(6) {
+  width: 8%;
+}
+
+.talismans-table th:nth-child(7),
+.talismans-table td:nth-child(7) {
+  width: 15%;
 }
 
 .talismans-table input {
   width: 100%;
+  box-sizing: border-box;
+}
+
+.talismans-table button {
+  white-space: nowrap;
+}
+
+.talismans-table .delete-button {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  max-width: 100%;
   box-sizing: border-box;
 }
 

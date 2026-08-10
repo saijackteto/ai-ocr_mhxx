@@ -6,29 +6,19 @@ import './ResultsTable.css';
 
 export const ResultsTable: React.FC = () => {
   const { state, dispatch } = useStore();
-  const { talismans } = state;
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [editedData, setEditedData] = useState<TalismanData | null>(null);
+  const { talismans, batchPages, currentPageIndex } = state;
+  const [showAllPages, setShowAllPages] = useState(false);
 
-  const startEdit = (index: number) => {
-    setEditingIndex(index);
-    setEditedData({ ...talismans[index] });
-  };
+  const currentPage = batchPages[currentPageIndex] ?? null;
+  const isFiltered = !showAllPages && currentPage !== null;
 
-  const saveEdit = (index: number) => {
-    if (!editedData) return;
-    dispatch({ type: 'UPDATE_TALISMAN', payload: { index, data: editedData } });
-    setEditingIndex(null);
-    setEditedData(null);
-  };
+  // Keep each row's original index into state.talismans (needed for edit/remove
+  // dispatches) even when the visible rows are filtered down to one page.
+  const rows = talismans
+    .map((talisman, index) => ({ talisman, index }))
+    .filter(({ talisman }) => !isFiltered || talisman.fileName === currentPage?.fileName);
 
-  const cancelEdit = () => {
-    setEditingIndex(null);
-    setEditedData(null);
-  };
-
-  const handleFieldChange = (field: keyof TalismanData, rawValue: string) => {
-    if (!editedData) return;
+  const handleFieldChange = (index: number, field: keyof TalismanData, rawValue: string) => {
     const isNumeric = field === 'value1' || field === 'value2' || field === 'slots';
     const value = isNumeric
       ? rawValue === ''
@@ -37,18 +27,35 @@ export const ResultsTable: React.FC = () => {
           : null
         : Number(rawValue)
       : rawValue || null;
-    setEditedData({ ...editedData, [field]: value } as TalismanData);
+    dispatch({
+      type: 'UPDATE_TALISMAN',
+      payload: { index, data: { ...talismans[index].data, [field]: value } as TalismanData },
+    });
   };
 
   return (
     <div className="results-container">
       <div className="results-header">
         <h2>📊 スキャン済み護石一覧</h2>
-        <p className="result-count">登録済み: {talismans.length}個</p>
+        <p className="result-count">
+          {isFiltered ? `このページ: ${rows.length}件 / 全体: ${talismans.length}個` : `登録済み: ${talismans.length}個`}
+        </p>
+        {batchPages.length > 0 && (
+          <label className="show-all-toggle">
+            <input
+              type="checkbox"
+              checked={showAllPages}
+              onChange={(e) => setShowAllPages(e.target.checked)}
+            />
+            すべてのページを表示
+          </label>
+        )}
       </div>
 
-      {talismans.length === 0 ? (
-        <p className="empty-message">まだ護石が登録されていません。</p>
+      {rows.length === 0 ? (
+        <p className="empty-message">
+          {isFiltered ? 'このページの護石はまだ登録されていません。' : 'まだ護石が登録されていません。'}
+        </p>
       ) : (
         <table className="talismans-table">
           <thead>
@@ -63,77 +70,60 @@ export const ResultsTable: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {talismans.map((talisman, index) => (
-              <tr key={index} className={editingIndex === index ? 'editing' : ''}>
+            {rows.map(({ talisman, index }) => (
+              <tr key={index}>
                 <td>{index + 1}</td>
-                {editingIndex === index && editedData ? (
-                  <>
-                    <td>
-                      <input
-                        type="text"
-                        value={editedData.skill1 ?? ''}
-                        onChange={(e) => handleFieldChange('skill1', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        value={editedData.value1 ?? ''}
-                        onChange={(e) => handleFieldChange('value1', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        value={editedData.skill2 ?? ''}
-                        onChange={(e) => handleFieldChange('skill2', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        value={editedData.value2 ?? ''}
-                        onChange={(e) => handleFieldChange('value2', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        min={0}
-                        max={3}
-                        value={editedData.slots}
-                        onChange={(e) => handleFieldChange('slots', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <button type="button" onClick={() => saveEdit(index)}>
-                        保存
-                      </button>
-                      <button type="button" onClick={cancelEdit}>
-                        キャンセル
-                      </button>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td>{talisman.skill1 ?? '-'}</td>
-                    <td>{talisman.value1 ?? '-'}</td>
-                    <td>{talisman.skill2 ?? '-'}</td>
-                    <td>{talisman.value2 ?? '-'}</td>
-                    <td>{talisman.slots}</td>
-                    <td>
-                      <button type="button" onClick={() => startEdit(index)}>
-                        編集
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => dispatch({ type: 'REMOVE_TALISMAN', payload: { index } })}
-                      >
-                        削除
-                      </button>
-                    </td>
-                  </>
-                )}
+                <td>
+                  <input
+                    type="text"
+                    aria-label={`スキル1 (${index + 1}件目)`}
+                    value={talisman.data.skill1 ?? ''}
+                    onChange={(e) => handleFieldChange(index, 'skill1', e.target.value)}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    aria-label={`値1 (${index + 1}件目)`}
+                    value={talisman.data.value1 ?? ''}
+                    onChange={(e) => handleFieldChange(index, 'value1', e.target.value)}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    aria-label={`スキル2 (${index + 1}件目)`}
+                    value={talisman.data.skill2 ?? ''}
+                    onChange={(e) => handleFieldChange(index, 'skill2', e.target.value)}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    aria-label={`値2 (${index + 1}件目)`}
+                    value={talisman.data.value2 ?? ''}
+                    onChange={(e) => handleFieldChange(index, 'value2', e.target.value)}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    aria-label={`スロット (${index + 1}件目)`}
+                    min={0}
+                    max={3}
+                    value={talisman.data.slots}
+                    onChange={(e) => handleFieldChange(index, 'slots', e.target.value)}
+                  />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="delete-button"
+                    onClick={() => dispatch({ type: 'REMOVE_TALISMAN', payload: { index } })}
+                  >
+                    削除
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -144,9 +134,9 @@ export const ResultsTable: React.FC = () => {
         type="button"
         className="download-button"
         disabled={talismans.length === 0}
-        onClick={() => downloadCSV(talismans)}
+        onClick={() => downloadCSV(talismans.map((t) => t.data))}
       >
-        📥 CSVでダウンロード
+        📥 CSVでダウンロード (全ページ)
       </button>
     </div>
   );
