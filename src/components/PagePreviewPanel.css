@@ -12,10 +12,21 @@
 
 .page-preview-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
   margin-bottom: 8px;
+}
+
+.page-preview-nav button {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.page-preview-counter {
+  flex: 1 1 auto;
+  text-align: center;
 }
 
 .page-preview-counter {
