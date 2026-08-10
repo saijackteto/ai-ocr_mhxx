@@ -21,11 +21,16 @@
   cursor: pointer;
 }
 
+.talismans-table-scroll {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+
 .talismans-table {
   width: 100%;
+  min-width: 600px;
   table-layout: fixed;
   border-collapse: collapse;
-  margin-bottom: 16px;
 }
 
 .talismans-table th,
@@ -132,6 +137,7 @@
   padding: 4px 8px;
   font-size: 0.8rem;
   line-height: 1.5;
+  box-sizing: border-box;
 }
 
 .talismans-table .delete-button::-moz-focus-inner {

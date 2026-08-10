@@ -61,77 +61,79 @@ export const ResultsTable: React.FC = () => {
           {isFiltered ? 'このページの護石はまだ登録されていません。' : 'まだ護石が登録されていません。'}
         </p>
       ) : (
-        <table className="talismans-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>スキル1</th>
-              <th>値1</th>
-              <th>スキル2</th>
-              <th>値2</th>
-              <th>スロット</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ talisman, index }) => (
-              <tr key={index}>
-                <td>{index + 1}</td>
-                <td>
-                  <SkillAutocompleteInput
-                    aria-label={`スキル1 (${index + 1}件目)`}
-                    value={talisman.data.skill1 ?? ''}
-                    onChange={(v) => handleFieldChange(index, 'skill1', v)}
-                    skills={skillNames}
-                  />
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    aria-label={`値1 (${index + 1}件目)`}
-                    value={talisman.data.value1 ?? ''}
-                    onChange={(e) => handleFieldChange(index, 'value1', e.target.value)}
-                  />
-                </td>
-                <td>
-                  <SkillAutocompleteInput
-                    aria-label={`スキル2 (${index + 1}件目)`}
-                    value={talisman.data.skill2 ?? ''}
-                    onChange={(v) => handleFieldChange(index, 'skill2', v)}
-                    skills={skillNames}
-                  />
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    aria-label={`値2 (${index + 1}件目)`}
-                    value={talisman.data.value2 ?? ''}
-                    onChange={(e) => handleFieldChange(index, 'value2', e.target.value)}
-                  />
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    aria-label={`スロット (${index + 1}件目)`}
-                    min={0}
-                    max={3}
-                    value={talisman.data.slots}
-                    onChange={(e) => handleFieldChange(index, 'slots', e.target.value)}
-                  />
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className="delete-button"
-                    onClick={() => dispatch({ type: 'REMOVE_TALISMAN', payload: { index } })}
-                  >
-                    削除
-                  </button>
-                </td>
+        <div className="talismans-table-scroll">
+          <table className="talismans-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>スキル1</th>
+                <th>値1</th>
+                <th>スキル2</th>
+                <th>値2</th>
+                <th>スロット</th>
+                <th>操作</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map(({ talisman, index }) => (
+                <tr key={index}>
+                  <td>{index + 1}</td>
+                  <td>
+                    <SkillAutocompleteInput
+                      aria-label={`スキル1 (${index + 1}件目)`}
+                      value={talisman.data.skill1 ?? ''}
+                      onChange={(v) => handleFieldChange(index, 'skill1', v)}
+                      skills={skillNames}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      aria-label={`値1 (${index + 1}件目)`}
+                      value={talisman.data.value1 ?? ''}
+                      onChange={(e) => handleFieldChange(index, 'value1', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <SkillAutocompleteInput
+                      aria-label={`スキル2 (${index + 1}件目)`}
+                      value={talisman.data.skill2 ?? ''}
+                      onChange={(v) => handleFieldChange(index, 'skill2', v)}
+                      skills={skillNames}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      aria-label={`値2 (${index + 1}件目)`}
+                      value={talisman.data.value2 ?? ''}
+                      onChange={(e) => handleFieldChange(index, 'value2', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      aria-label={`スロット (${index + 1}件目)`}
+                      min={0}
+                      max={3}
+                      value={talisman.data.slots}
+                      onChange={(e) => handleFieldChange(index, 'slots', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => dispatch({ type: 'REMOVE_TALISMAN', payload: { index } })}
+                    >
+                      削除
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <button
