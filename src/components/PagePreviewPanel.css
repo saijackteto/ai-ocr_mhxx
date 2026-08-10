@@ -42,10 +42,51 @@
   word-break: break-all;
 }
 
-.page-preview-image {
+.page-preview-zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.page-preview-zoom-level {
+  min-width: 44px;
+  font-size: 0.8rem;
+  color: #aaa;
+  text-align: center;
+}
+
+.page-preview-viewport {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  min-width: 200px;
+  min-height: 200px;
   max-width: 100%;
-  height: auto;
+  overflow: hidden;
+  resize: both;
   border: 1px solid #646cff;
   border-radius: 4px;
+  background: #111;
+  cursor: default;
+}
+
+.page-preview-viewport[data-draggable='true'] {
+  cursor: grab;
+}
+
+.page-preview-viewport[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.page-preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+  transform-origin: center center;
+  user-select: none;
+  pointer-events: none;
 }
