@@ -71,6 +71,49 @@
   box-sizing: border-box;
 }
 
+.talismans-table td {
+  position: relative;
+}
+
+/* スキル名オートコンプリート */
+.skill-autocomplete {
+  position: relative;
+}
+
+.skill-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  min-width: 100%;
+  max-width: 240px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 2px 0 0 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #1a1a1a;
+  border: 1px solid #555;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  text-align: left;
+}
+
+.skill-suggestions li {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.skill-suggestions li:hover,
+.skill-suggestions li.highlighted {
+  background: #333;
+  color: #646cff;
+}
+
 .talismans-table td:nth-child(3) input,
 .talismans-table td:nth-child(5) input,
 .talismans-table td:nth-child(6) input {
