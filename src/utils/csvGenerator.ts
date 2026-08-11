@@ -19,27 +19,26 @@ function escapeCsvField(field: string | number | null): string {
 
 /**
  * 単一の護石データをCSV行に変換する
- * フォーマット: スキル1,値1,スキル2,値2,スロット数
+ * フォーマット: (空欄),スロット数,スキル名1,スキルポイント1,スキル名2,スキルポイント2
  */
 export function talismanToCSVRow(talisman: TalismanData): string {
   return [
+    '',
+    talisman.slots ?? 0,
     talisman.skill1 ?? '',
     talisman.value1 ?? '',
     talisman.skill2 ?? '',
     talisman.value2 ?? '',
-    talisman.slots ?? 0,
   ]
     .map(escapeCsvField)
     .join(',');
 }
 
 /**
- * 複数の護石データをCSVに変換する (ヘッダー行付き)
+ * 複数の護石データをCSVに変換する (ヘッダー行なし)
  */
 export function talismansToCSV(talismans: TalismanData[]): string {
-  const header = 'スキル1,値1,スキル2,値2,スロット数';
-  const rows = talismans.map(talismanToCSVRow);
-  return [header, ...rows].join('\n');
+  return talismans.map(talismanToCSVRow).join('\n');
 }
 
 /**
