@@ -19,6 +19,16 @@ const AppContent = () => {
           <PagePreviewPanel />
         </div>
       </main>
+
+      <footer className="app-footer">
+        <a
+          href="https://x.com/s_jack_tet"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          作成者への連絡先(X)
+        </a>
+      </footer>
     </div>
   );
 };
