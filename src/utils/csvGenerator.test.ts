@@ -16,31 +16,31 @@ const full: TalismanData = { skill1: '攻撃', value1: 5, skill2: '達人', valu
 const partial: TalismanData = { skill1: '防御', value1: 4, skill2: null, value2: null, slots: 0 };
 
 describe('talismanToCSVRow', () => {
-  it('formats a complete talisman as skill1,value1,skill2,value2,slots', () => {
-    expect(talismanToCSVRow(full)).toBe('攻撃,5,達人,3,2');
+  it('formats a complete talisman as ,slots,skill1,value1,skill2,value2', () => {
+    expect(talismanToCSVRow(full)).toBe(',2,攻撃,5,達人,3');
   });
 
   it('renders null skill2/value2 as empty fields', () => {
-    expect(talismanToCSVRow(partial)).toBe('防御,4,,,0');
+    expect(talismanToCSVRow(partial)).toBe(',0,防御,4,,');
   });
 
   it('quotes fields containing commas or quotes', () => {
     const withComma: TalismanData = { skill1: '攻撃,強化', value1: 1, skill2: null, value2: null, slots: 0 };
-    expect(talismanToCSVRow(withComma)).toBe('"攻撃,強化",1,,,0');
+    expect(talismanToCSVRow(withComma)).toBe(',0,"攻撃,強化",1,,');
 
     const withQuote: TalismanData = { skill1: '達"人"', value1: 1, skill2: null, value2: null, slots: 0 };
-    expect(talismanToCSVRow(withQuote)).toBe('"達""人""",1,,,0');
+    expect(talismanToCSVRow(withQuote)).toBe(',0,"達""人""",1,,');
   });
 });
 
 describe('talismansToCSV / getCSVString', () => {
-  it('joins the header and every row with newlines', () => {
+  it('joins every row with newlines and has no header', () => {
     const csv = talismansToCSV([full, partial]);
-    expect(csv).toBe('スキル1,値1,スキル2,値2,スロット数\n攻撃,5,達人,3,2\n防御,4,,,0');
+    expect(csv).toBe(',2,攻撃,5,達人,3\n,0,防御,4,,');
   });
 
-  it('returns just the header for an empty list', () => {
-    expect(talismansToCSV([])).toBe('スキル1,値1,スキル2,値2,スロット数');
+  it('returns an empty string for an empty list', () => {
+    expect(talismansToCSV([])).toBe('');
   });
 
   it('getCSVString is equivalent to talismansToCSV', () => {
@@ -70,7 +70,7 @@ describe('downloadCSV', () => {
     expect(createElementSpy).toHaveBeenCalledWith('a');
     const blobArg = createObjectURLSpy.mock.calls[0][0] as Blob;
     const text = await readBlobAsText(blobArg);
-    expect(text.endsWith('攻撃,5,達人,3,2')).toBe(true);
+    expect(text.endsWith(',2,攻撃,5,達人,3')).toBe(true);
     expect(clickSpy).toHaveBeenCalledOnce();
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
   });
